@@ -33,6 +33,34 @@
     }
   ],
   "symbols": {
+    "framework": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "net10.0",
+      "description": ".NET target framework",
+      "replaces": "FRAMEWORK",
+      "choices": [
+        { "choice": "net10.0" },
+        { "choice": "net11.0" }
+      ]
+    },
+    "identityVersion": {
+      "type": "generated",
+      "generator": "switch",
+      "replaces": "IDENTITY_VERSION",
+      "parameters": {
+        "cases": [
+          {
+            "condition": "(framework == \"net10.0\")",
+            "value": "10.0.16"
+          },
+          {
+            "condition": "(framework == \"net11.0\")",
+            "value": "11.0.1"
+          }
+        ]
+      }
+    },
     "port": {
       "type": "generated",
       "generator": "port",

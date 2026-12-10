@@ -9,10 +9,11 @@ with a REST API that has endpoints for login, register, and refresh. Support
 for setting up 2FA for user accounts is also present.
 The authentication is done with JWT. Personal data protection (encryption)
 is supported.
+New project creation is supported with choice for either .NET 10 or 11
 
 ## Requirements
 
-- [.NET 11](https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
+- [.NET 10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) or [.NET 11](https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
 - SQL Server
 
 ## Usage
@@ -21,7 +22,7 @@ You can install the template using the .nupkg file.
 Use the command
 
 ```
-dotnet new install .\PK.CleanArchitecture.Identity.1.2.1.nupkg
+dotnet new install .\PK.CleanArchitecture.Identity.1.3.0.nupkg
 ```
 
 You can check that the install was successful with the command
@@ -35,16 +36,18 @@ You should see a new template with the name `Clean Architecture with Identity`.
 After which you can create new projects with the CLI
 
 ```
-dotnet new clean-identity -n CleanIdentityTest --force
+dotnet new clean-identity -n CleanIdentityTest --force --framework net11.0
 ```
 
 `-n` denotes the name for the solution (and folder). As is in the example
 a new solution of name `CleanIdentityTest` was created with this command.
 `--force` is required as the command needs to rename the namespace used.
+`--framework` denotes the wanted framework version, in this case either
+`net10.0` for .NET 10 or `net11.0` for .NET 11.
 
 or via you IDE of choice.
 
-Using the CLI, you need to also generate a new .sln file in the project root with
+Using the CLI, you need to also generate a new .slnx file in the project root with
 the following command
 
 ```
@@ -52,16 +55,7 @@ dotnet new sln --name CleanIdentityTest
 ```
 
 The `--name` command takes the name of your project (in this example CleanIdentityTest).
-This creates a new .sln file which you need to migrate to .slnx file with the command
-
-```
-dotnet sln .\CleanIdentityTest.sln migrate
-```
-
-Again, use your project's solution name here.
-You can remove the old .sln file with
-
-`rm .\CleanIdentityTest.sln`
+This creates a new .slnx file.
 
 After this, you need to add the projects to the solution. Running the command
 
