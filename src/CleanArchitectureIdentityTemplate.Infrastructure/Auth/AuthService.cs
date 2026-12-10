@@ -26,7 +26,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
         IStringLocalizer<AppLocalization> localizer,
         IOptions<IdentityOptions> identityOptions) : IAuthService
     {
-        private const int RefreshTokenExpiryDays = 7;
+        private const int _refreshTokenExpiryDays = 7;
 
         public async Task<AuthResult> RegisterAsync(RegisterDto registerDto, string platform)
         {
@@ -318,12 +318,12 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
             {
                 Id = refreshToken,
                 UserId = user.Id,
-                ExpiresAt = DateTimeOffset.UtcNow.AddDays(RefreshTokenExpiryDays),
+                ExpiresAt = DateTimeOffset.UtcNow.AddDays(_refreshTokenExpiryDays),
                 Platform = platform
             };
             await cache.SetAsync(refreshToken, refreshTokenInfo, new HybridCacheEntryOptions
             {
-                Expiration = TimeSpan.FromDays(RefreshTokenExpiryDays)
+                Expiration = TimeSpan.FromDays(_refreshTokenExpiryDays)
             });
 
             return new AuthResult

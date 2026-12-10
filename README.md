@@ -7,11 +7,12 @@ a Clean Architecture structure. The template also contains ASP.NET Core Identity
 scaffolding with roles. Along this, a service for authentication is included
 with a REST API that has endpoints for login, register, and refresh. Support
 for setting up 2FA for user accounts is also present.
-The authentication is done with JWT.
+The authentication is done with JWT. Personal data protection (encryption)
+is supported.
 
 ## Requirements
 
-- [.NET 10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+- [.NET 11](https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
 - SQL Server
 
 ## Usage
@@ -20,7 +21,7 @@ You can install the template using the .nupkg file.
 Use the command
 
 ```
-dotnet new install .\PK.CleanArchitecture.Identity.1.1.0.nupkg
+dotnet new install .\PK.CleanArchitecture.Identity.1.2.1.nupkg
 ```
 
 You can check that the install was successful with the command
