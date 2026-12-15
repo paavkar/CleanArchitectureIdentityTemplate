@@ -16,6 +16,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 
+
 namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
 {
     public class AuthService(
@@ -28,7 +29,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
     {
         private const int _refreshTokenExpiryDays = 7;
 
-        public async Task<AuthResult> RegisterAsync(RegisterDto registerDto, string platform)
+        public async Task<Result<AuthResponse>> RegisterAsync(RegisterDto registerDto, string platform)
         {
             ApplicationUser user = new()
             {
@@ -40,7 +41,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
 
             if (!result.Succeeded)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = result.Errors.Select(e =>
@@ -65,7 +66,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
             return await GenerateAuthResultAsync(user, platform);
         }
 
-        public async Task<AuthResult> LoginAsync(LoginDto loginDto, string platform)
+        public async Task<Result<AuthResponse>> LoginAsync(LoginDto loginDto, string platform)
         {
             ApplicationUser? user = string.IsNullOrWhiteSpace(loginDto.UserName)
                 ? await userManager.FindByEmailAsync(loginDto.Email)
@@ -73,7 +74,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
 
             if (user == null || !await userManager.CheckPasswordAsync(user, loginDto.Password))
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["InvalidLogin"]]
@@ -82,10 +83,13 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
 
             if (user.TwoFactorEnabled)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = true,
-                    TwoFactorRequired = true
+                    Data = new AuthResponse
+                    {
+                        TwoFactorRequired = true
+                    }
                 };
             }
 
@@ -93,7 +97,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
             return await GenerateAuthResultAsync(user, platform);
         }
 
-        public async Task<AuthResult> VerifyTwoFactorAsync(TwoFactorDto twoFactorDto, string platform)
+        public async Task<Result<AuthResponse>> VerifyTwoFactorAsync(TwoFactorDto twoFactorDto, string platform)
         {
             ApplicationUser? user = string.IsNullOrWhiteSpace(twoFactorDto.UserName)
                 ? await userManager.FindByEmailAsync(twoFactorDto.Email)
@@ -101,7 +105,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
 
             if (user is null)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["UserNotFound"]]
@@ -114,7 +118,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
                 twoFactorDto.Code);
 
             return !isValid
-                ? new AuthResult
+                ? new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["Invalid2FACode"]]
@@ -122,13 +126,13 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
                 : await GenerateAuthResultAsync(user, platform);
         }
 
-        public async Task<AuthResult> SetupTwoFactorAsync(string userId)
+        public async Task<Result<AuthResponse>> SetupTwoFactorAsync(string userId)
         {
             ApplicationUser? user = await userManager.FindByIdAsync(userId);
 
             if (user is null)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["UserNotFound"]]
@@ -141,7 +145,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
                 IdentityResult updated = await userManager.ResetAuthenticatorKeyAsync(user);
                 if (!updated.Succeeded)
                 {
-                    return new AuthResult
+                    return new Result<AuthResponse>
                     {
                         Succeeded = false,
                         Errors = [localizer["2FAKeyGenerationFailed"]]
@@ -159,20 +163,23 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
                 UrlEncoder.Default.Encode(user.Email),
                 key);
 
-            return new AuthResult
+            return new Result<AuthResponse>
             {
                 Succeeded = true,
-                TwoFactorUri = otpauthUri
+                Data = new AuthResponse
+                {
+                    TwoFactorUri = otpauthUri
+                }
             };
         }
 
-        public async Task<AuthResult> EnableTwoFactorAsync(string userId, VerifyTwoFactorDto model)
+        public async Task<Result<AuthResponse>> EnableTwoFactorAsync(string userId, VerifyTwoFactorDto model)
         {
             ApplicationUser? user = await userManager.FindByIdAsync(userId);
 
             if (user is null)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["UserNotFound"]]
@@ -186,7 +193,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
 
             if (!isValid)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["Invalid2FACode"]]
@@ -196,24 +203,24 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
             IdentityResult result = await userManager.SetTwoFactorEnabledAsync(user, true);
 
             return !result.Succeeded
-                ? new AuthResult
+                ? new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["SetTwoFactorFailed"]]
                 }
-                : new AuthResult
+                : new Result<AuthResponse>
                 {
                     Succeeded = true
                 };
         }
 
-        public async Task<AuthResult> DisableTwoFactorAsync(string userId)
+        public async Task<Result<AuthResponse>> DisableTwoFactorAsync(string userId)
         {
             ApplicationUser? user = await userManager.FindByIdAsync(userId);
 
             if (user is null)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["UserNotFound"]]
@@ -222,7 +229,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
 
             if (!user.TwoFactorEnabled)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["2FANotEnabled"]]
@@ -233,7 +240,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
 
             if (!disableResult.Succeeded)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["SetTwoFactorFailed"]]
@@ -242,18 +249,18 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
 
             await userManager.ResetAuthenticatorKeyAsync(user);
 
-            return new AuthResult
+            return new Result<AuthResponse>
             {
                 Succeeded = true
             };
         }
 
-        public async Task<AuthResult> RefreshTokenAsync(string refreshToken)
+        public async Task<Result<AuthResponse>> RefreshTokenAsync(string refreshToken)
         {
             RefreshTokenInfo tokenInfo = await cache.GetOrCreateAsync<RefreshTokenInfo>(refreshToken, async entry => null);
             if (tokenInfo == null || tokenInfo.ExpiresAt < DateTimeOffset.UtcNow)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["InvalidRefresh"]]
@@ -263,7 +270,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
             ApplicationUser? user = await userManager.FindByIdAsync(tokenInfo.UserId);
             if (user == null)
             {
-                return new AuthResult
+                return new Result<AuthResponse>
                 {
                     Succeeded = false,
                     Errors = [localizer["UserNotFound"]]
@@ -281,7 +288,7 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
             return true;
         }
 
-        private async Task<AuthResult> GenerateAuthResultAsync(ApplicationUser user, string platform)
+        private async Task<Result<AuthResponse>> GenerateAuthResultAsync(ApplicationUser user, string platform)
         {
             JwtSecurityTokenHandler tokenHandler = new();
             var key = Encoding.ASCII.GetBytes(configuration["Jwt:Key"]!);
@@ -326,11 +333,14 @@ namespace CleanArchitectureIdentityTemplate.Infrastructure.Auth
                 Expiration = TimeSpan.FromDays(_refreshTokenExpiryDays)
             });
 
-            return new AuthResult
+            return new Result<AuthResponse>
             {
                 Succeeded = true,
-                AccessToken = accessToken,
-                RefreshToken = refreshToken
+                Data = new AuthResponse
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken
+                }
             };
         }
 

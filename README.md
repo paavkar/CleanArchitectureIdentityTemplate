@@ -22,7 +22,7 @@ You can install the template using the .nupkg file.
 Use the command
 
 ```
-dotnet new install .\PK.CleanArchitecture.Identity.1.3.0.nupkg
+dotnet new install .\PK.CleanArchitecture.Identity.1.3.1.nupkg
 ```
 
 You can check that the install was successful with the command
@@ -75,17 +75,20 @@ or app settings:
 
 ```
 {
-  "Kestrel:Certificates:Development:Password": "<GUID>",
-  "Jwt:Key": "<256_BIT_VALUE>",
-  "Jwt:Issuer": "<YOUR_APPLICATION_NAME>",
-  "Jwt:Audience": "<YOUR_APPLICATION_NAME>",
-  "ConnectionStrings:DefaultConnection": "<YOUR_DB_CONNECTION>",
+  "ConnectionStrings": {
+    "DefaultConnection": "<YOUR_DB_CONNECTION>"
+  },
+  "Jwt": {
+    "Key": "<256_BIT_VALUE>",
+    "Issuer": "<YOUR_APPLICATION_NAME>",
+    "Audience": "<YOUR_APPLICATION_AUDIENCE_NAME>"
+  },
   "EncryptionKeys": {
-  "Current": "<CURRENT_KEY_ID>",
-  "Values": {
-    "KEY_ID": "<32-CHAR-LONG-VALUE>"
-  }
-}
+    "Current": "<CURRENT_KEY_ID>",
+    "Values": {
+      "KEY_ID": "<32-CHAR-LONG-VALUE>"
+    }
+  },
 }
 ```
 
